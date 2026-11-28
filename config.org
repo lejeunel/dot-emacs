@@ -945,10 +945,15 @@ Add here, paths to directories/files we consider "safe".
 ** Nix
 
 #+begin_src emacs-lisp
-  (use-package nix-mode
+  (use-package nix-ts-mode
     :ensure t
     :mode "\\.nix\\'")
-  (add-hook 'nix-mode-hook #'eglot-ensure)
+
+  (with-eval-after-load 'eglot
+    ;; make sure nixd is chosen (recent eglot lists nil first by default)
+    (add-to-list 'eglot-server-programs '(nix-ts-mode . ("nixd"))))
+  
+  (add-hook 'nix-ts-mode-hook #'eglot-ensure)
 #+end_src
 
 ** Go
