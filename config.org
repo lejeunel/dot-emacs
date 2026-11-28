@@ -936,7 +936,10 @@ Add here, paths to directories/files we consider "safe".
       :args `("format" "--stdin-filename" ,buffer-file-name "-"))
     (reformatter-define ll/ruff-sort
       :program "ruff"
-      :args `("check" "select" "I" "--fix" "--stdin-filename" ,buffer-file-name "-")))
+      :args `("check" "--select" "I" "--fix" "--stdin-filename" ,buffer-file-name "-"))
+    (reformatter-define ll/goimports
+      :program "goimports"
+      :args `("-srcdir" ,(file-name-directory buffer-file-name))))
 #+end_src
 
 ** Nix
@@ -954,13 +957,10 @@ Add here, paths to directories/files we consider "safe".
 #+end_src
 
 ** Go
-Auto-format buffer on save.
+Use goimports to format the buffer and fix imports on save. This mode is defined by macro ~reformatter-define~.
 #+begin_src emacs-lisp
   (add-hook 'go-ts-mode-hook #'eglot-ensure)
-  (add-hook 'go-ts-mode-hook
-            (lambda ()
-              (add-hook 'before-save-hook
-                        #'eglot-format-buffer nil t)))
+  (add-hook 'go-ts-mode-hook #'ll/goimports-on-save-mode)
 #+end_src
 
 Treat CamelCase as two words when using word motions.
