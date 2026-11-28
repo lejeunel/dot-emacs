@@ -382,20 +382,11 @@ actions on the candidates.
                  (window-parameters (mode-line-format . none)))))
 #+end_src
 
-** Embark-Consult
-
-Embark-Consult provides a bridge between Embark and Consult, ensuring
-that Consult commands, like previews, are available when using Embark.
-#+begin_src emacs-lisp
-(use-package embark-consult
-  :ensure t
-  :after (embark consult))
-#+end_src
-
 * Magit
 #+begin_src emacs-lisp
+  (setq magit-define-global-key-bindings nil)
   (use-package magit
-    :ensure t
+    :ensure (:wait t)
     :defer t)
 #+end_src
 
@@ -526,6 +517,16 @@ navigating buffers, files, and xrefs with ease.
     ;; Use Consult for xref locations with a preview feature.
     (setq xref-show-xrefs-function #'consult-xref
           xref-show-definitions-function #'consult-xref))
+#+end_src
+
+** Embark-Consult
+
+Embark-Consult provides a bridge between Embark and Consult, ensuring
+that Consult commands, like previews, are available when using Embark.
+#+begin_src emacs-lisp
+(use-package embark-consult
+  :ensure t
+  :after (embark consult))
 #+end_src
 
 ** consult-imenu
