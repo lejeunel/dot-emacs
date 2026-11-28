@@ -705,9 +705,10 @@ to ~beginning-of-line~ whichs moves to first character.
   (setq isearch-lazy-count t)
 #+end_src
 
-Treat isearch space as a wildcard.
+Treat isearch space as a wildcard, thereby allowing to search for different parts of a line
+by separating each part by a space. To temporarilly disactivate it, press ~M-s SPC~ in isearch to match spaces literally.
 #+begin_src emacs-lisp
-  (setq search-whitespace-regexp ".*?")
+  (setq search-whitespace-regexp ".*")
   (setq isearch-lax-whitespace t)
   (setq isearch-regexp-lax-whitespace nil)
 #+end_src
