@@ -229,14 +229,6 @@ The DWIM behaviour of this command is as follows:
 
 #+end_src
 
-* Modeline
-
-#+begin_src emacs-lisp
-  (use-package doom-modeline
-  :ensure t
-  :init (doom-modeline-mode 1))
-#+end_src
-
 * JSON mode
 
 #+begin_src emacs-lisp
@@ -788,13 +780,6 @@ by separating each part by a space. To temporarilly disactivate it, press ~M-s S
   (setq completion-eager-update t))
 #+end_src
 
-#+begin_src emacs-lisp
-  (use-package direnv
-    :ensure t
-    :config
-    (direnv-mode))
-#+end_src
-
 ** Nerd Icons
 The `nerd-icons' package provides a set of icons for use in Emacs. These icons can
 enhance the visual appearance of various modes and packages, making it easier to
@@ -835,6 +820,14 @@ making it easier to distinguish between different types of items.
     :config
     (nerd-icons-completion-mode)            ;; Activate nerd icons for completion interfaces.
     (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup)) ;; Setup icons in the marginalia mode for enhanced completion display.
+#+end_src
+
+* Modeline
+
+#+begin_src emacs-lisp
+  (use-package doom-modeline
+  :ensure t
+  :init (doom-modeline-mode 1))
 #+end_src
 
 * Editing enhancements
@@ -1026,6 +1019,13 @@ variables process-environment and exec-path.
 
 The result is that programs started from within emacs, such as inferior shells, linters,
 compilers, and test runners, will be looked up in the correct $PATH, and will be started with the correct environment variables set.
+
+#+begin_src emacs-lisp
+  (use-package direnv
+    :ensure t
+    :config
+    (direnv-mode))
+#+end_src
 
 * Org-mode
 #+begin_src emacs-lisp
