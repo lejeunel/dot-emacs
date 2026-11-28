@@ -12,6 +12,9 @@
 ~C-M-{f,b}~ move forward/backward symbolic expression
 ~C-M-{a,e}~ move forward/backward function
 
+~M-<~ or ~C-Home~ go to beginning of buffer
+~M->~ or ~C-End~ go to end of buffer
+
 ~C-{number} <motion>~ applies motion ~number~ times, e.g.
     ~C-8 <up>~ moves 8 lines upwards
 
@@ -115,6 +118,9 @@ To create a blank new line above point, do
 ~C-x z~ repeat last command, ignores input events, like moving around
 ~C-x (~ an ~C-x )~ start and end keyboard macro, respectively
 ~C-x e~ call last macro
+~C-x C-k C-k~ call last macro and allows to repeat it with ~C-k~
+~C-x C-k r~ run macro on each line of selection
+
 
 ** Killing / Copying / Yanking
 
@@ -242,3 +248,5 @@ Increment by 5 with ~C-u 5 C-x r +~
 This is useful when recording macros where each execution needs
 to increment a number, i.e. we may record a macro that increment
 a register.
+
+
