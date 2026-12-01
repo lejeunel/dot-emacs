@@ -6,7 +6,7 @@
 * Lexical binding
 
 #+begin_src emacs-lisp
-  ;;; config.el -*- lexical-binding: t; -*-
+;;; config.el -*- lexical-binding: t; -*-
 #+end_src
 
 * Custom variables
@@ -41,7 +41,7 @@
 * ~early-init.el~
 
 #+begin_src emacs-lisp :tangle "early-init.el"
-  ;;; early-init.el -*- lexical-binding: t; -*-
+;;; early-init.el -*- lexical-binding: t; -*-
 #+end_src
 
 Disable ~package.el~ since we use ~elpaca~.
@@ -664,8 +664,8 @@ Alternates between ~back-to-indentation~ which moves to the first non-blank char
 to ~beginning-of-line~ whichs moves to first character.
 
 #+begin_src emacs-lisp
-(defun ll/smarter-move-beginning-of-line (arg)
-  "Move point back to indentation of beginning of line.
+  (defun ll/smarter-move-beginning-of-line (arg)
+    "Move point back to indentation of beginning of line.
 
         Move point to the first non-whitespace character on this line.
         If point is already there, move to the beginning of the line.
@@ -674,18 +674,18 @@ to ~beginning-of-line~ whichs moves to first character.
 
         If ARG is not nil or 1, move forward ARG - 1 lines first.  If
         point reaches the beginning or end of the buffer, stop there."
-  (interactive "^p")
-  (setq arg (or arg 1))
+    (interactive "^p")
+    (setq arg (or arg 1))
 
-  ;; Move lines first
-  (when (/= arg 1)
-    (let ((line-move-visual nil))
-      (forward-line (1- arg))))
+    ;; Move lines first
+    (when (/= arg 1)
+      (let ((line-move-visual nil))
+        (forward-line (1- arg))))
 
-  (let ((orig-point (point)))
-    (back-to-indentation)
-    (when (= orig-point (point))
-      (move-beginning-of-line 1))))
+    (let ((orig-point (point)))
+      (back-to-indentation)
+      (when (= orig-point (point))
+        (move-beginning-of-line 1))))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -699,9 +699,10 @@ to ~beginning-of-line~ whichs moves to first character.
   (setq isearch-lazy-count t)
 #+end_src
 
-Treat isearch space as a wildcard.
+Treat isearch space as a wildcard, thereby allowing to search for different parts of a line
+by separating each part by a space. To temporarilly disactivate it, press ~M-s SPC~ in isearch to match spaces literally.
 #+begin_src emacs-lisp
-  (setq search-whitespace-regexp ".*?")
+  (setq search-whitespace-regexp ".*")
   (setq isearch-lax-whitespace t)
   (setq isearch-regexp-lax-whitespace nil)
 #+end_src
@@ -772,13 +773,6 @@ Treat isearch space as a wildcard.
   (setq completion-eager-update t))
 #+end_src
 
-#+begin_src emacs-lisp
-  (use-package direnv
-    :ensure t
-    :config
-    (direnv-mode))
-#+end_src
-
 ** Nerd Icons
 The `nerd-icons' package provides a set of icons for use in Emacs. These icons can
 enhance the visual appearance of various modes and packages, making it easier to
@@ -819,6 +813,14 @@ making it easier to distinguish between different types of items.
     :config
     (nerd-icons-completion-mode)            ;; Activate nerd icons for completion interfaces.
     (add-hook 'marginalia-mode-hook #'nerd-icons-completion-marginalia-setup)) ;; Setup icons in the marginalia mode for enhanced completion display.
+#+end_src
+
+* Modeline
+
+#+begin_src emacs-lisp
+  (use-package doom-modeline
+  :ensure t
+  :init (doom-modeline-mode 1))
 #+end_src
 
 * Editing enhancements
@@ -922,28 +924,36 @@ Add here, paths to directories/files we consider "safe".
   (use-package reformatter
     :ensure t
     :config
-    (reformatter-define ruff-format ;; format python files
+    (reformatter-define ll/ruff-format
       :program "ruff"
-      :args `("format" "--stdin-filename" ,(or (buffer-file-name) input-file))))
+      :args `("format" "--stdin-filename" ,buffer-file-name "-"))
+    (reformatter-define ll/ruff-sort
+      :program "ruff"
+      :args `("check" "--select" "I" "--fix" "--stdin-filename" ,buffer-file-name "-"))
+    (reformatter-define ll/goimports
+      :program "goimports"
+      :args `("-srcdir" ,(file-name-directory buffer-file-name))))
 #+end_src
 
 ** Nix
 
 #+begin_src emacs-lisp
-  (use-package nix-mode
+  (use-package nix-ts-mode
     :ensure t
     :mode "\\.nix\\'")
-  (add-hook 'nix-mode-hook #'eglot-ensure)
+
+  (with-eval-after-load 'eglot
+    ;; make sure nixd is chosen (recent eglot lists nil first by default)
+    (add-to-list 'eglot-server-programs '(nix-ts-mode . ("nixd"))))
+  
+  (add-hook 'nix-ts-mode-hook #'eglot-ensure)
 #+end_src
 
 ** Go
-Auto-format buffer on save.
+Use goimports to format the buffer and fix imports on save. This mode is defined by macro ~reformatter-define~.
 #+begin_src emacs-lisp
   (add-hook 'go-ts-mode-hook #'eglot-ensure)
-  (add-hook 'go-ts-mode-hook
-            (lambda ()
-              (add-hook 'before-save-hook
-                        #'eglot-format-buffer nil t)))
+  (add-hook 'go-ts-mode-hook #'ll/goimports-on-save-mode)
 #+end_src
 
 Treat CamelCase as two words when using word motions.
@@ -966,49 +976,11 @@ Treat CamelCase as two words when using word motions.
 
 *** Buffer formatting
 
-Use ruff to automatically format buffer on save.
+Use ruff to fix imports order format buffer. These modes are defined by macro ~reformatter-define~.
 
 #+begin_src emacs-lisp
-(add-hook 'python-ts-mode-hook #'ruff-format-on-save-mode)
-#+end_src
-
-Use ruff to fix imports order and remove unused.
-#+begin_src emacs-lisp
-  (defun ll/python-ruff-fix-imports ()
-    "Fix imports in the current Python buffer using Ruff.
-  Never modifies the file on disk."
-    (interactive)
-    (unless (derived-mode-p 'python-mode)
-      (user-error "Not a Python buffer"))
-    (let* ((filename (or (buffer-file-name) "stdin.py"))
-           (temp-file (make-temp-file "ruff-" nil ".py")))
-      (unwind-protect
-          (progn
-            (write-region (point-min) (point-max) temp-file nil 'silent)
-
-            (let ((exit-code
-                   (call-process "ruff" nil nil nil
-                                 "check"
-                                 "--fix"
-                                 "--select" "I,F"
-                                 temp-file)))
-              (unless (memq exit-code '(0 1))
-                (user-error "Ruff failed with exit code %d" exit-code)))
-
-            (let ((point-offset (- (point) (point-min))))
-              (erase-buffer)
-              (insert-file-contents temp-file)
-              (goto-char (min (+ (point-min) point-offset)
-                              (point-max)))
-              (set-buffer-modified-p t)))
-
-        (delete-file temp-file))))
-
-(add-hook 'python-ts-mode-hook
-          (lambda ()
-            (add-hook 'before-save-hook
-                      #'ll/python-ruff-fix-imports
-                      nil t)))
+  (add-hook 'python-ts-mode-hook #'ll/ruff-format-on-save-mode)
+  (add-hook 'python-ts-mode-hook #'ll/ruff-sort-on-save-mode)
 #+end_src
 
 *** Breakpoints
@@ -1017,7 +989,7 @@ Bindings and functions to add and highlight breakpoints.
 #+begin_src emacs-lisp :tangle yes
   (defvar python--pdb-breakpoint-string "breakpoint()")
   (defun ll/python-add-breakpoint ()
-  "Inserts a python breakpoint using `pdb'"
+  "Inserts a python breakpoint at point"
       (interactive)
       (back-to-indentation)
       (insert python--pdb-breakpoint-string)
@@ -1040,6 +1012,13 @@ variables process-environment and exec-path.
 
 The result is that programs started from within emacs, such as inferior shells, linters,
 compilers, and test runners, will be looked up in the correct $PATH, and will be started with the correct environment variables set.
+
+#+begin_src emacs-lisp
+  (use-package direnv
+    :ensure t
+    :config
+    (direnv-mode))
+#+end_src
 
 * Org-mode
 #+begin_src emacs-lisp
