@@ -1121,11 +1121,17 @@ Add contextual actions to minibuffer to open bibtex entry and pdf file.
 
 
 #+begin_src emacs-lisp
-    (use-package notmuch
-      :ensure t
-      :custom
-      (notmuch-search-oldest-first nil)
-      (notmuch-saved-searches
-       '((:name "gmail inbox" :query "folder:Gmail/Inbox and tag:inbox" :key "g")
-         (:name "gandi inbox" :query "folder:Gandi/Inbox and tag:inbox" :key "l"))))
+  (use-package notmuch
+    :ensure t
+    :preface
+    (defun ll/notmuch-inbox ()
+      (interactive)
+      (notmuch-search "tag:inbox"))
+    :bind ("C-x y" . ll/notmuch-inbox)
+    :custom
+    (notmuch-search-oldest-first nil)
+    (notmuch-saved-searches
+     '((:name "inbox (unified)" :query "tag:inbox" :key "i")
+       (:name "gmail inbox" :query "folder:Gmail/Inbox and tag:inbox" :key "g")
+       (:name "gandi inbox" :query "folder:Gandi/Inbox and tag:inbox" :key "l"))))
 #+end_src
