@@ -886,6 +886,14 @@ same directory. I prefer to store these in a separate dedicated directory.
 
 * Programming
 
+** Tree-Sitter
+
+Automatically turn on any non-tree-sitter based modes.
+
+#+begin_src emacs-lisp
+(setopt treesit-enabled-modes t)
+#+end_src
+
 ** Compilation
 
 In compilation mode, place cursor on first error on window switch.
