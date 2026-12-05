@@ -933,7 +933,6 @@ Add here, paths to directories/files we consider "safe".
 (setq trusted-content '("~/code/"))
 #+end_src
 
-
 ** Auto-formatting
 #+begin_src emacs-lisp
   (use-package reformatter
@@ -1123,4 +1122,17 @@ Add contextual actions to minibuffer to open bibtex entry and pdf file.
     :after (citar embark)
     :no-require
     :config (citar-embark-mode))
+#+end_src
+
+* Email
+
+
+#+begin_src emacs-lisp
+    (use-package notmuch
+      :ensure t
+      :custom
+      (notmuch-search-oldest-first nil)
+      (notmuch-saved-searches
+       '((:name "gmail inbox" :query "folder:Gmail/Inbox and tag:inbox" :key "g")
+         (:name "gandi inbox" :query "folder:Gandi/Inbox and tag:inbox" :key "l"))))
 #+end_src
