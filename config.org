@@ -188,31 +188,31 @@ but without popping-up.
 * Quality of life improvements
 
 #+begin_src emacs-lisp
-(defun ll/keyboard-quit-dwim ()
-  "Do-What-I-Mean behaviour for a general `keyboard-quit'.
+  (defun ll/keyboard-quit-dwim ()
+    "Do-What-I-Mean behaviour for a general `keyboard-quit'.
 
-The generic `keyboard-quit' does not do the expected thing when
-the minibuffer is open.  Whereas we want it to close the
-minibuffer, even without explicitly focusing it.
+  The generic `keyboard-quit' does not do the expected thing when
+  the minibuffer is open.  Whereas we want it to close the
+  minibuffer, even without explicitly focusing it.
 
-The DWIM behaviour of this command is as follows:
+  The DWIM behaviour of this command is as follows:
 
-- When the region is active, disable it.
-- When a minibuffer is open, but not focused, close the minibuffer.
-- When the Completions buffer is selected, close it.
-- In every other case use the regular `keyboard-quit'."
-  (interactive)
-  (cond
-   ((region-active-p)
-    (keyboard-quit))
-   ((derived-mode-p 'completion-list-mode)
-    (delete-completion-window))
-   ((> (minibuffer-depth) 0)
-    (abort-recursive-edit))
-   (t
-    (keyboard-quit))))
+  - When the region is active, disable it.
+  - When a minibuffer is open, but not focused, close the minibuffer.
+  - When the Completions buffer is selected, close it.
+  - In every other case use the regular `keyboard-quit'."
+    (interactive)
+    (cond
+     ((region-active-p)
+      (keyboard-quit))
+     ((derived-mode-p 'completion-list-mode)
+      (delete-completion-window))
+     ((> (minibuffer-depth) 0)
+      (abort-recursive-edit))
+     (t
+      (keyboard-quit))))
 
-(define-key global-map (kbd "C-g") #'ll/keyboard-quit-dwim)
+  (define-key global-map (kbd "C-g") #'ll/keyboard-quit-dwim)
 
 #+end_src
 
@@ -1082,13 +1082,6 @@ compilers, and test runners, will be looked up in the correct $PATH, and will be
      '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\" "C-<prior>" "C-<next>"
        "S-<left>" "S-<right>" "S-<up>" "S-<down>" "C-b" "C-f"))
     :config
-    (defun ghostel-send-C-k-and-kill ()
-      "Send `C-k' to ghostel.
-  Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
-      (interactive)
-      (kill-ring-save (point) (line-end-position))
-      (ghostel-send-key "k" "ctrl"))
-
     (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
 #+end_src
 
@@ -1125,19 +1118,31 @@ Add contextual actions to minibuffer to open bibtex entry and pdf file.
 
 * Email
 
-
 #+begin_src emacs-lisp
   (use-package notmuch
     :ensure t
     :preface
+    (defvar ll/notmuch-unified-inbox "tag:inbox"
+      "Notmuch query for the unified inbox.")
     (defun ll/notmuch-inbox ()
       (interactive)
-      (notmuch-search "tag:inbox"))
+      (notmuch-search ll/notmuch-unified-inbox))
     :bind ("C-x y" . ll/notmuch-inbox)
     :custom
     (notmuch-search-oldest-first nil)
     (notmuch-saved-searches
-     '((:name "inbox (unified)" :query "tag:inbox" :key "i")
+     `((:name "inbox (unified)" :query ,ll/notmuch-unified-inbox :key "i")
        (:name "gmail inbox" :query "folder:Gmail/Inbox and tag:inbox" :key "g")
        (:name "gandi inbox" :query "folder:Gandi/Inbox and tag:inbox" :key "l"))))
+#+end_src
+
+* Multiple Cursors
+
+#+begin_src emacs-lisp
+  (use-package multiple-cursors
+    :ensure t
+    :bind (("C->"         . mc/mark-next-like-this)
+           ("C-<"         . mc/mark-previous-like-this)
+           ("C-c C-<"     . mc/mark-all-like-this)
+           ("C-S-c C-S-c" . mc/edit-lines)))
 #+end_src
