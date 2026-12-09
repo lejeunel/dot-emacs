@@ -14,7 +14,7 @@
 ** Main org directory
 
 #+begin_src emacs-lisp
-  (defcustom ll/org-root-dir (expand-file-name "~/Dropbox/org")
+  (defcustom ll/org-root-dir (expand-file-name "~/Dropbox/org/")
     "Path to root org directory"
     :type 'directory)
 #+end_src
@@ -22,15 +22,15 @@
 ** Bibliography directories and files
 
 #+begin_src emacs-lisp
-  (defcustom ll/bibliography-main-bibtex-file (expand-file-name "~/Dropbox/org/bibliography/bibs/refs.bib")
+  (defcustom ll/bibliography-main-bibtex-file (concat "bibliography/bibs/refs.bib")
     "Path to main BibTeX file"
     :type 'file)
 
-  (defcustom ll/bibliography-pdf-dir (expand-file-name "~/Dropbox/org/bibliography/files")
+  (defcustom ll/bibliography-pdf-dir (concat "bibliography/files")
     "Root directory of PDF files referenced from bibliography"
     :type 'directory)
   
-  (defcustom ll/bibliography-notes-dirs (list (expand-file-name "~/Dropbox/org/bibliography/notes/"))
+  (defcustom ll/bibliography-notes-dirs (list (concat "bibliography/notes/"))
     "List of directories containing bibliography notes.
   `citar-notes-paths' expects directories, not files: citar discovers
   notes named `<citekey>.org' inside them, and
