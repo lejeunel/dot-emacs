@@ -14,7 +14,7 @@
 ** Main org directory
 
 #+begin_src emacs-lisp
-  (defcustom ll/org-root-dir (expand-file-name "~/Dropbox/org")
+  (defcustom ll/org-root-dir (expand-file-name "~/Dropbox/org/")
     "Path to root org directory"
     :type 'directory)
 #+end_src
@@ -22,15 +22,15 @@
 ** Bibliography directories and files
 
 #+begin_src emacs-lisp
-  (defcustom ll/bibliography-main-bibtex-file (expand-file-name "~/Dropbox/org/bibliography/bibs/refs.bib")
+  (defcustom ll/bibliography-main-bibtex-file (concat "bibliography/bibs/refs.bib")
     "Path to main BibTeX file"
     :type 'file)
 
-  (defcustom ll/bibliography-pdf-dir (expand-file-name "~/Dropbox/org/bibliography/files")
+  (defcustom ll/bibliography-pdf-dir (concat "bibliography/files")
     "Root directory of PDF files referenced from bibliography"
     :type 'directory)
   
-  (defcustom ll/bibliography-notes-dirs (list (expand-file-name "~/Dropbox/org/bibliography/notes/"))
+  (defcustom ll/bibliography-notes-dirs (list (concat "bibliography/notes/"))
     "List of directories containing bibliography notes.
   `citar-notes-paths' expects directories, not files: citar discovers
   notes named `<citekey>.org' inside them, and
@@ -116,58 +116,64 @@ Show white-spaces as greyed-out placeholder characters
 
 * Elpaca (package manager)
 
-Set lock file for reproducibility. Use ~elpaca-write-lock-file~ to update the file
+#+begin_src emacs-lisp
+    (defvar elpaca-installer-version 0.12)
+    (defvar elpaca-core-date '(20260814))
+    (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
+    (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
+    (defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
+    (defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
+                                  :ref nil :depth 1 :inherit ignore
+                                  :files (:defaults "elpaca-test.el" (:exclude "extensions"))
+                                  :build (:not elpaca-activate)))
+    (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
+           (build (expand-file-name "elpaca/" elpaca-builds-directory))
+           (order (cdr elpaca-order))
+           (default-directory repo))
+      (add-to-list 'load-path (if (file-exists-p build) build repo))
+      (unless (file-exists-p repo)
+        (make-directory repo t)
+        (when (<= emacs-major-version 28) (require 'subr-x))
+        (condition-case-unless-debug err
+            (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
+                      ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
+                                                      ,@(when-let* ((depth (plist-get order :depth)))
+                                                          (list (format "--depth=%d" depth) "--no-single-branch"))
+                                                      ,(plist-get order :repo) ,repo))))
+                      ((zerop (call-process "git" nil buffer t "checkout"
+                                            (or (plist-get order :ref) "--"))))
+                      (emacs (concat invocation-directory invocation-name))
+                      ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
+                                            "--eval" "(byte-recompile-directory \".\" 0 'force)")))
+                      ((require 'elpaca))
+                      ((elpaca-generate-autoloads "elpaca" repo)))
+                (progn (message "%s" (buffer-string)) (kill-buffer buffer))
+              (error "%s" (with-current-buffer buffer (buffer-string))))
+          ((error) (warn "%s" err) (delete-directory repo 'recursive))))
+      (unless (require 'elpaca-autoloads nil t)
+        (require 'elpaca)
+        (elpaca-generate-autoloads "elpaca" repo)
+        (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
+    (add-hook 'after-init-hook #'elpaca-process-queues)
+    (elpaca `(,@elpaca-order))
+
+    (elpaca elpaca-use-package
+      (elpaca-use-package-mode))
+#+end_src
+
+** Locking
+
+Use ~ll/elpaca-write-lock-file~ to update the file
 after adding/updating packages.
 
 #+begin_src emacs-lisp
-(setq elpaca-lock-file (expand-file-name "elpaca-lock.el" user-emacs-directory))
+  (setq elpaca-lock-file (expand-file-name "elpaca-lock.el" user-emacs-directory))
 #+end_src
 
-Install it.
-
 #+begin_src emacs-lisp
-  (defvar elpaca-installer-version 0.12)
-  (defvar elpaca-core-date '(20260814))
-  (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
-  (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
-  (defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
-  (defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
-                                :ref nil :depth 1 :inherit ignore
-                                :files (:defaults "elpaca-test.el" (:exclude "extensions"))
-                                :build (:not elpaca-activate)))
-  (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
-         (build (expand-file-name "elpaca/" elpaca-builds-directory))
-         (order (cdr elpaca-order))
-         (default-directory repo))
-    (add-to-list 'load-path (if (file-exists-p build) build repo))
-    (unless (file-exists-p repo)
-      (make-directory repo t)
-      (when (<= emacs-major-version 28) (require 'subr-x))
-      (condition-case-unless-debug err
-          (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
-                    ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
-                                                    ,@(when-let* ((depth (plist-get order :depth)))
-                                                        (list (format "--depth=%d" depth) "--no-single-branch"))
-                                                    ,(plist-get order :repo) ,repo))))
-                    ((zerop (call-process "git" nil buffer t "checkout"
-                                          (or (plist-get order :ref) "--"))))
-                    (emacs (concat invocation-directory invocation-name))
-                    ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
-                                          "--eval" "(byte-recompile-directory \".\" 0 'force)")))
-                    ((require 'elpaca))
-                    ((elpaca-generate-autoloads "elpaca" repo)))
-              (progn (message "%s" (buffer-string)) (kill-buffer buffer))
-            (error "%s" (with-current-buffer buffer (buffer-string))))
-        ((error) (warn "%s" err) (delete-directory repo 'recursive))))
-    (unless (require 'elpaca-autoloads nil t)
-      (require 'elpaca)
-      (elpaca-generate-autoloads "elpaca" repo)
-      (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
-  (add-hook 'after-init-hook #'elpaca-process-queues)
-  (elpaca `(,@elpaca-order))
-
-  (elpaca elpaca-use-package
-    (elpaca-use-package-mode))
+  (defun ll/elpaca-write-lock-file ()
+    (interactive)
+    (elpaca-write-lock-file elpaca-lock-file))
 #+end_src
 
 * Disable native compilation warnings
@@ -179,35 +185,57 @@ but without popping-up.
   (setq native-comp-async-report-warnings-errors 'silent)
 #+end_src
 
+
 * Quality of life improvements
 
+** Do-What-I-Mean quit
+
 #+begin_src emacs-lisp
-(defun ll/keyboard-quit-dwim ()
-  "Do-What-I-Mean behaviour for a general `keyboard-quit'.
+  (defun ll/keyboard-quit-dwim ()
+    "Do-What-I-Mean behaviour for a general `keyboard-quit'.
 
-The generic `keyboard-quit' does not do the expected thing when
-the minibuffer is open.  Whereas we want it to close the
-minibuffer, even without explicitly focusing it.
+  The generic `keyboard-quit' does not do the expected thing when
+  the minibuffer is open.  Whereas we want it to close the
+  minibuffer, even without explicitly focusing it.
 
-The DWIM behaviour of this command is as follows:
+  The DWIM behaviour of this command is as follows:
 
-- When the region is active, disable it.
-- When a minibuffer is open, but not focused, close the minibuffer.
-- When the Completions buffer is selected, close it.
-- In every other case use the regular `keyboard-quit'."
-  (interactive)
-  (cond
-   ((region-active-p)
-    (keyboard-quit))
-   ((derived-mode-p 'completion-list-mode)
-    (delete-completion-window))
-   ((> (minibuffer-depth) 0)
-    (abort-recursive-edit))
-   (t
-    (keyboard-quit))))
+  - When the region is active, disable it.
+  - When a minibuffer is open, but not focused, close the minibuffer.
+  - When the Completions buffer is selected, close it.
+  - In every other case use the regular `keyboard-quit'."
+    (interactive)
+    (cond
+     ((region-active-p)
+      (keyboard-quit))
+     ((derived-mode-p 'completion-list-mode)
+      (delete-completion-window))
+     ((> (minibuffer-depth) 0)
+      (abort-recursive-edit))
+     (t
+      (keyboard-quit))))
 
-(define-key global-map (kbd "C-g") #'ll/keyboard-quit-dwim)
+  (define-key global-map (kbd "C-g") #'ll/keyboard-quit-dwim)
 
+#+end_src
+
+** Sensible scrolling
+
+#+begin_src emacs-lisp
+  (defun ll/simple-multi-line-below ()
+    "Move half a screen below."
+    (interactive)
+    (forward-line (floor (window-height) 2)))
+
+  (defun ll/simple-multi-line-above ()
+    "Move half a screen above."
+    (interactive)
+    (forward-line (- (floor (window-height) 2))))
+
+  (define-key global-map (kbd "C-v") #'ll/simple-multi-line-below)
+  (define-key global-map (kbd "M-v") #'ll/simple-multi-line-above)
+  (define-key global-map (kbd "<next>") #'ll/simple-multi-line-below)
+  (define-key global-map (kbd "<prior>") #'ll/simple-multi-line-above)
 #+end_src
 
 * Open file with
@@ -879,6 +907,14 @@ same directory. I prefer to store these in a separate dedicated directory.
 
 * Programming
 
+** Tree-Sitter
+
+Automatically turn on any non-tree-sitter based modes.
+
+#+begin_src emacs-lisp
+(setopt treesit-enabled-modes t)
+#+end_src
+
 ** Compilation
 
 In compilation mode, place cursor on first error on window switch.
@@ -917,7 +953,6 @@ Add here, paths to directories/files we consider "safe".
 #+begin_src emacs-lisp
 (setq trusted-content '("~/code/"))
 #+end_src
-
 
 ** Auto-formatting
 #+begin_src emacs-lisp
@@ -1070,13 +1105,6 @@ compilers, and test runners, will be looked up in the correct $PATH, and will be
        "S-<left>" "S-<right>" "S-<up>" "S-<down>" "C-b" "C-f"))
     (ghostel-buffer-name-function #'ghostel-buffer-name-by-title)
     :config
-    (defun ghostel-send-C-k-and-kill ()
-      "Send `C-k' to ghostel.
-  Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
-      (interactive)
-      (kill-ring-save (point) (line-end-position))
-      (ghostel-send-key "k" "ctrl"))
-
     (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
 #+end_src
 
@@ -1109,4 +1137,50 @@ Add contextual actions to minibuffer to open bibtex entry and pdf file.
     :after (citar embark)
     :no-require
     :config (citar-embark-mode))
+#+end_src
+
+* Email
+
+#+begin_src emacs-lisp
+  (use-package notmuch
+    :ensure t
+    :preface
+    (defvar ll/notmuch-unified-inbox "tag:inbox"
+      "Notmuch query for the unified inbox.")
+    (defun ll/notmuch-inbox ()
+      (interactive)
+      (notmuch-search ll/notmuch-unified-inbox))
+    :bind ("C-x y" . ll/notmuch-inbox)
+    :custom
+    (notmuch-search-oldest-first nil)
+    (notmuch-saved-searches
+     `((:name "inbox (unified)" :query ,ll/notmuch-unified-inbox :key "i")
+       (:name "gmail inbox" :query "folder:Gmail/Inbox and tag:inbox" :key "g")
+       (:name "gandi inbox" :query "folder:Gandi/Inbox and tag:inbox" :key "l"))))
+#+end_src
+
+* Multiple Cursors
+
+#+begin_src emacs-lisp
+  (use-package multiple-cursors
+    :ensure t
+    :bind (("C->"         . mc/mark-next-like-this)
+           ("C-<"         . mc/mark-previous-like-this)
+           ("C-c C-<"     . mc/mark-all-like-this)
+           ("C-S-c C-S-c" . mc/edit-lines)))
+#+end_src
+
+* Yasnippet
+
+#+begin_src emacs-lisp
+  (use-package yasnippet
+    :ensure t
+    :config
+    (yas-reload-all)
+    (add-hook 'prog-mode-hook #'yas-minor-mode))
+#+end_src
+
+#+begin_src emacs-lisp
+  (use-package yasnippet-snippets
+    :ensure t)
 #+end_src

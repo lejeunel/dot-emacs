@@ -13,3 +13,4 @@
  '(safe-local-variable-values
    '((elisp-lint-indent-specs (describe . 1) (it . 1) (thread-first . 0)
 			      (cl-flet . 1) (cl-flet* . 1)))))
+(put 'dired-find-alternate-file 'disabled nil)
