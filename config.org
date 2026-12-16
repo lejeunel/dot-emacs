@@ -185,7 +185,10 @@ but without popping-up.
   (setq native-comp-async-report-warnings-errors 'silent)
 #+end_src
 
+
 * Quality of life improvements
+
+** Do-What-I-Mean quit
 
 #+begin_src emacs-lisp
   (defun ll/keyboard-quit-dwim ()
@@ -214,6 +217,25 @@ but without popping-up.
 
   (define-key global-map (kbd "C-g") #'ll/keyboard-quit-dwim)
 
+#+end_src
+
+** Sensible scrolling
+
+#+begin_src emacs-lisp
+  (defun ll/simple-multi-line-below ()
+    "Move half a screen below."
+    (interactive)
+    (forward-line (floor (window-height) 2)))
+
+  (defun ll/simple-multi-line-above ()
+    "Move half a screen above."
+    (interactive)
+    (forward-line (- (floor (window-height) 2))))
+
+  (define-key global-map (kbd "C-v") #'ll/simple-multi-line-below)
+  (define-key global-map (kbd "M-v") #'ll/simple-multi-line-above)
+  (define-key global-map (kbd "<next>") #'ll/simple-multi-line-below)
+  (define-key global-map (kbd "<prior>") #'ll/simple-multi-line-above)
 #+end_src
 
 * Open file with
@@ -1145,4 +1167,19 @@ Add contextual actions to minibuffer to open bibtex entry and pdf file.
            ("C-<"         . mc/mark-previous-like-this)
            ("C-c C-<"     . mc/mark-all-like-this)
            ("C-S-c C-S-c" . mc/edit-lines)))
+#+end_src
+
+* Yasnippet
+
+#+begin_src emacs-lisp
+  (use-package yasnippet
+    :ensure t
+    :config
+    (yas-reload-all)
+    (add-hook 'prog-mode-hook #'yas-minor-mode))
+#+end_src
+
+#+begin_src emacs-lisp
+  (use-package yasnippet-snippets
+    :ensure t)
 #+end_src
