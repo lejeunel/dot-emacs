@@ -1,6 +1,6 @@
-* Vanilla Emacs cheatsheet
+#+title: Vanilla Emacs cheatsheet
 
-** Motion
+* Motion
 
 ~M-g g~ -- ~goto-line~ move cursor to given line
 ~M-g c~ -- ~goto-char~ move cursor to given character
@@ -18,7 +18,7 @@
 ~C-{number} <motion>~ applies motion ~number~ times, e.g.
     ~C-8 <up>~ moves 8 lines upwards
 
-** Modify
+* Modify
 
 ~M-^~ -- ~delete-indentation~ removes all whitespace at point
 ~M-SPC~ -- ~just-one-space~ replace all whitespace at point with one space
@@ -29,16 +29,16 @@
 ~M-;~ -- ~comment-dwim~ comment or uncomment region
 ~M-(~ -- ~insert-parentheses~ enclose region whithin parentheses
 
-*** Others
+** Others
 
 ~C-x C-x~ -- ~exchange-point-and-mark~ set mark to current point and select
 from previous mark
 
-** Drag-Stuff (external package)
+* Drag-Stuff (external package)
 
 Select a region and ~M-<arrow-key>~ to move region around.
 
-** Search and Replace with isearch and occur
+* Search and Replace with isearch and occur
 
 ~C-s~ run isearch to search for pattern
 ~C-r~ run isearch in "reverse" (upwards)
@@ -48,23 +48,23 @@ buffer that lists all results.
 In an occur buffer, hit ~e~ to enter edit mode, and
 ~C-c C-c~ to apply changes.
 
-** Indent
+* Indent
 
 Select a region and type ~C-x C-i~. Next, use ~left/right~ or
 ~S-left/S-right~ to indent region.
 
-** Explore sections/definitions of current buffer with ~imenu~
+* Explore sections/definitions of current buffer with ~imenu~
 
 Open ~imenu~ with ~M-g i~ and scroll through the
 detected paragraphs/sections/function of current buffer.
 
-** Go to definition
+* Go to definition
 
 - ~M-.~ (~xref-find-definitions~) jumps to the definition of
   item at point (class, function, variable, ...)
 - ~M-,~ (~xref-go-back~) jumps back to location before invocation
 
-** RipGrep
+* RipGrep
 
 Search current project for a pattern with
 ~consult-ripgrep~ (~C-x p s~).
@@ -72,7 +72,7 @@ Search current project for a pattern with
 To select a directory, or a list of directories,
 use the prefix command: ~C-u C-x p s~.
 
-** search, jump-to, and replace with ~consult-ripgrep~
+* search, jump-to, and replace with ~consult-ripgrep~
 
 Run ~consult-ripgrep~ to search the current project, or
 a specified directory. View results in the mini-buffer.
@@ -87,7 +87,7 @@ The buffer can be made editable with
 Once changes have been made, ~C-x C-s~
 applies changes to the files.
 
-** Bookmark
+* Bookmark
 
 Save a location in a file and assign it a name with
 ~C-x r m~. To jump to it do ~C-x r b~.
@@ -95,12 +95,12 @@ Save a location in a file and assign it a name with
 The bookmarks can also be accessed through the ~consult-buffer~
 menu (~C-x b~).
 
-** Insert text at multiple locations
+* Insert text at multiple locations
 
 To insert text on several lines at the same row, draw a zero-width
 rectangle with ~C-x SPC~ and do ~C-x r t~ (~string-rectangle~).
 
-** Yank and copy a rectangular region
+* Yank and copy a rectangular region
 
 Activate rectangle section with ~C-x SPC~, draw the region,
 and run ~copy-rectangle-as-kill~ (~C-x r y~), to copy the region in the kill-ring.
@@ -108,54 +108,54 @@ and run ~copy-rectangle-as-kill~ (~C-x r y~), to copy the region in the kill-rin
 Place point at top-right corner where you want to paste it and run
 ~yank-rectangle~ (~C-x r y~).
 
-** Creating a new empty line
+* Creating a new empty line
 
 To create a blank new line above point, do
 ~open-line~ (~C-o~).
 
-** Repeating commands
+* Repeating commands
 
 ~C-x z~ repeat last command, ignores input events, like moving around
-~C-x (~ an ~C-x )~ start and end keyboard macro, respectively
+~C-x (~ and ~C-x )~ start and end keyboard macro, respectively
 ~C-x e~ call last macro
 ~C-x C-k C-k~ call last macro and allows to repeat it with ~C-k~
 ~C-x C-k r~ run macro on each line of selection
 
 
-** Killing / Copying / Yanking
+* Killing / Copying / Yanking
 
 ~C-w~ kill (copy) selection
 ~M-w~ copy selection
 ~C-y~ yank (paste) selection
 ~M-y~ show kill-ring. Opens a fuzzy-search buffer to find copied/killed text
 
-*** Word
+** Word
 ~M-d~ kills from point until end of word (~kill-word~)
 ~C-<backspace>~~ kills from point until beginning of word (~backward-kill-word~)
 
-*** Sentence
+** Sentence
 ~M-k~ kills from point until end of sentence (~kill-sentence~)
 ~C-x- DEL~ kills from point until beginning of sentence (~backward-kill-sentence~)
 
-*** Line
+** Line
 ~C-k~ kills from point until end of line (~kill-line~)
 ~C-u 0 C-k~ kills from point until beginning of line
 ~C-S-<backspace>~ kills the whole line where point is placed (~kill-whole-line~)
 ~C-x C-o~ -- ~delete-blank-lines~ removes all empty lines below point.
 
-*** Other
+** Other
 ~M-z~ -- ~zap-to-char~ kill up to and including character
 
-*** Register
+** Register
 ~C-x r s r~ copy region into register ~r~
 ~C-x r i r~ insert text in register ~r~
 
-** Upcase/downcase
+* Upcase/downcase
 
 ~C-x C-u~ make region upper-case
 ~C-x C-l~ make region lower-case
 
-** Marking regions
+* Marking regions
 
 - ~M-@~ marks from point till end of word
 - ~M-h~ mark paragraph
@@ -170,7 +170,7 @@ To create a blank new line above point, do
   region "both ways".
 
   
-** Jumping using marks
+* Jumping using marks
 
 Hitting ~C-SPC~ sets a mark. This is useful when trying to
 draw a region (e.g. by following with movements). Here, we
@@ -188,13 +188,13 @@ using ~C-u C-SPC~.
 
 - ~C-x c m~ runs ~consult-mark~ to preview marks
 
-** Register storage
+* Register storage
 
 When working with several marks, we can mark a point
 to a named register. To do so type ~C-x r SPC~ and enter
 a letter in the mini-buffer. To jump to it, do ~C-x r j~.
 
-** Jumping in compile/grep/rg modes
+* Jumping in compile/grep/rg modes
 
 Certain modes produces outputs that correpond to lines
 in files, e.g. compile-mode show errors to which we
@@ -208,17 +208,17 @@ A simpler way is to type ~M-g M-n~ and ~M-g M-p~ to
 move the point to the next and previous /error/, respectively.
 here, /error/ means a line highlighted in the output buffer.
 
-** Undo
+* Undo
 
 Aside from regular undo called with ~C-/~, one may select a region and
 the undo operations will only apply to that region.
 
-** Window Manipulation
+* Window Manipulation
 
 To turn a horizontal split into vertical split or vice verso, do
 ~window-layout-transpose~ (~C-x w t~).
 
-** Registers
+* Registers
 
 Registers are used to store text, numbers, positions, and more.
 Use prefix ~C-x r~.
@@ -226,18 +226,18 @@ Use prefix ~C-x r~.
 A preview buffer of all registers can be displayed with
 ~M-x view-register~.
 
-*** String
+** String
 
 Copy selected *string* with ~C-x r s~ and yank it with
 ~C-x r i~
 
-*** Position (in a text buffer)
+** Position (in a text buffer)
 
 To save a position in a buffer and return to it later,
 use ~C-x r SPC~ to push point position in register.
 Next, use ~C-x r j~ to *jump* back to it.
 
-*** Number
+** Number
 
 Initialize a number (integer) with value 0 using
 ~C-x r n~ and increment it with ~C-x r +~.
@@ -249,4 +249,17 @@ This is useful when recording macros where each execution needs
 to increment a number, i.e. we may record a macro that increment
 a register.
 
+* Dired
 
+- ~dired-sort-toggle-or-edit~ (~s~) toggles between alphanumerical and time sort
+- ~dired-find-file-other-window~ (~o~) opens current selection in other window
+- ~dired-display-file~ (~C-o~) opens current selection in other window while keeping focus
+- M-s f C-s  dired-isearch-filenames to limit isearch to file names only
+- i  dired-maybe-insert-subdir to append listing of currently selected directory below
+  - ~C-M-n~ and ~C-M-p~ then moves to next and previous listings
+- %-d and %-m allow to flag (deletion) and mark files using a regexp
+- ~t~  ~dired-toggle-marks
+- ~c~ ~dired-do-compress-to~
+- ~!~ ~dired-do-shell-command~
+- ~&~ ~dired-do-async-shell-command~
+- ~C-x C-q~  ~dired-toggle-read-only~
