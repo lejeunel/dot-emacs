@@ -959,12 +959,12 @@ Add here, paths to directories/files we consider "safe".
   (use-package reformatter
     :ensure t
     :config
-    (reformatter-define ll/ruff-format
+    (reformatter-define ll/python-ruff-format
       :program "ruff"
       :args `("format" "--stdin-filename" ,buffer-file-name "-"))
-    (reformatter-define ll/ruff-sort
+    (reformatter-define ll/python-ruff-sort
       :program "ruff"
-      :args `("check" "--select" "I" "--fix" "--stdin-filename" ,buffer-file-name "-"))
+      :args `("check" "--select" "I,F401" "--fix-only" "--stdin-filename" ,buffer-file-name "-"))
     (reformatter-define ll/goimports
       :program "goimports"
       :args `("-srcdir" ,(file-name-directory buffer-file-name))))
@@ -1014,8 +1014,8 @@ Treat CamelCase as two words when using word motions.
 Use ruff to fix imports order format buffer. These modes are defined by macro ~reformatter-define~.
 
 #+begin_src emacs-lisp
-  (add-hook 'python-ts-mode-hook #'ll/ruff-format-on-save-mode)
-  (add-hook 'python-ts-mode-hook #'ll/ruff-sort-on-save-mode)
+  (add-hook 'python-ts-mode-hook #'ll/python-ruff-format-on-save-mode)
+  (add-hook 'python-ts-mode-hook #'ll/python-ruff-sort-on-save-mode)
 #+end_src
 
 *** Breakpoints
